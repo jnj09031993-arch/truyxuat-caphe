@@ -1,0 +1,250 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ thống truy xuất nguồn gốc cà phê</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    display:flex;
+    height:100vh;
+    background:#f4f6f9;
+}
+
+.sidebar{
+    width:250px;
+    background:#2c3e50;
+    color:white;
+    padding:20px;
+}
+
+.sidebar h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.sidebar button{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    background:#34495e;
+    color:white;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.sidebar button:hover{
+    background:#1abc9c;
+}
+
+.content{
+    flex:1;
+    padding:30px;
+}
+
+.page{
+    display:none;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.active{
+    display:block;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0 15px;
+}
+
+.action{
+    background:#27ae60;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.card{
+    background:#ecf0f1;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>QR Coffee</h2>
+
+    <button onclick="showPage('login')">Đăng nhập</button>
+    <button onclick="showPage('batch')">Nhập lô hàng</button>
+    <button onclick="showPage('trace')">Truy xuất QR</button>
+    <button onclick="showPage('report')">Báo cáo</button>
+</div>
+
+<div class="content">
+
+    <!-- Đăng nhập -->
+    <div id="login" class="page active">
+        <h2>Đăng nhập hệ thống</h2>
+        <br>
+
+        <label>Tên đăng nhập</label>
+        <input type="text" placeholder="admin">
+
+        <label>Mật khẩu</label>
+        <input type="password" placeholder="******">
+
+        <button class="action">Đăng nhập</button>
+    </div>
+
+    <!-- Lô hàng -->
+    <div id="batch" class="page">
+        <h2>Nhập thông tin lô hàng</h2>
+        <br>
+
+        <label>Mã lô hàng</label>
+        <input type="text" id="maLo" value="LH001">
+
+        <label>Loại cà phê</label>
+        <input type="text" id="loaiCaPhe" value="Robusta">
+
+        <label>Vùng trồng</label>
+        <input type="text" id="vungTrong" value="Đắk Lắk">
+
+        <label>Trọng lượng (kg)</label>
+        <input type="number" value="1000">
+
+        <button class="action" onclick="taoQR()">
+            Lưu & Tạo QR
+        </button>
+
+        <br><br>
+<h3>Mã QR của lô hàng</h3>
+
+<div id="qrArea"
+     style="
+     margin-top:20px;
+     padding:20px;
+     background:white;
+     border:1px solid #ccc;
+     width:240px;
+     min-height:240px;">
+</div>
+    </div>
+
+    <!-- Truy xuất -->
+    <div id="trace" class="page">
+        <h2>Thông tin truy xuất nguồn gốc</h2>
+        <br>
+
+        <div class="card">
+            <b>Mã lô:</b>
+            <span id="showMaLo">LH001</span>
+        </div>
+
+        <div class="card">
+            <b>Loại cà phê:</b>
+            <span id="showLoai">Robusta</span>
+        </div>
+
+        <div class="card">
+            <b>Vùng trồng:</b>
+            <span id="showVung">Đắk Lắk</span>
+        </div>
+
+        <div class="card">
+            <b>Lịch sử vận chuyển:</b>
+            <ul>
+                <li> Thu hoạch</li>
+                <li> Sơ chế</li>
+                <li> Đóng gói</li>
+                <li> Lưu kho</li>
+                <li> Xuất khẩu</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Báo cáo -->
+    <div id="report" class="page">
+        <h2>Báo cáo thống kê</h2>
+        <br>
+
+        <div class="card">
+            Tổng số lô hàng: 120
+        </div>
+
+        <div class="card">
+            Đã xuất khẩu: 95
+        </div>
+
+        <div class="card">
+            Đang vận chuyển: 15
+        </div>
+
+        <div class="card">
+            Chờ xử lý: 10
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+
+function showPage(id){
+    let pages = document.querySelectorAll(".page");
+
+    pages.forEach(page=>{
+        page.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+function taoQR(){
+
+    let maLo = document.getElementById("maLo").value;
+    let loai = document.getElementById("loaiCaPhe").value;
+    let vung = document.getElementById("vungTrong").value;
+
+    let duLieu =
+        "Mã lô: " + maLo +
+        "\nLoại cà phê: " + loai +
+        "\nVùng trồng: " + vung;
+
+    document.getElementById("showMaLo").innerText = maLo;
+    document.getElementById("showLoai").innerText = loai;
+    document.getElementById("showVung").innerText = vung;
+
+    let qrArea = document.getElementById("qrArea");
+    qrArea.innerHTML = "";
+
+    new QRCode(qrArea,{
+        text: duLieu,
+        width: 200,
+        height: 200
+    });
+
+    alert("Tạo QR thành công!");
+}
+
+</script>
